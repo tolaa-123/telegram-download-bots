@@ -45,8 +45,29 @@ CONVERT_DIR = Path("converted")
 CONVERT_DIR.mkdir(exist_ok=True)
 DB_PATH = Path("downloads.db")
 
-# Store URLs temporarily
-temp_urls = {}
+# ============ UTILITY FUNCTIONS ============
+def check_dependencies():
+    """Check if required external dependencies are installed"""
+    missing = []
+    
+    # Check FFmpeg
+    try:
+        result = subprocess.run(["ffmpeg", "-version"], capture_output=True, text=True, timeout=5)
+        if result.returncode != 0:
+            missing.append("FFmpeg")
+    except (subprocess.TimeoutExpired, FileNotFoundError):
+        missing.append("FFmpeg")
+    
+    if missing:
+        print("=" * 50)
+        print("⚠️  MISSING DEPENDENCIES:")
+        for dep in missing:
+            print(f"   - {dep}")
+        print("\nPlease install missing dependencies and restart the bot.")
+        print("=" * 50)
+        return False
+    
+    return True
 
 # Rate limiting
 user_daily_downloads = defaultdict(int)
@@ -1048,6 +1069,50 @@ async def usage_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
         reply_markup=get_main_menu()
     )
 
+async def health_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """Check bot health and system status"""
+    user = update.effective_user
+    if not is_allowed(user.id):
+        await update.message.reply_text("❌ Unauthorized.")
+        return
+    
+    # Check database
+    try:
+        conn = sqlite3.connect(DB_PATH)
+        c = conn.cursor()
+        c.execute("SELECT COUNT(*) FROM users")
+        user_count = c.fetchone()[0]
+        conn.close()
+        db_status = f"✅ Database: {user_count} users"
+    except Exception as e:
+        db_status = f"❌ Database: {str(e)[:50]}"
+    
+    # Check directories
+    dirs_status = []
+    for dir_path in [DOWNLOAD_DIR, COMPRESSED_DIR, CONVERT_DIR]:
+        if dir_path.exists():
+            dirs_status.append(f"✅ {dir_path.name}")
+        else:
+            dirs_status.append(f"❌ {dir_path.name}")
+    
+    # Check FFmpeg
+    try:
+        result = subprocess.run(["ffmpeg", "-version"], capture_output=True, timeout=3)
+        ffmpeg_status = "✅ FFmpeg installed"
+    except:
+        ffmpeg_status = "❌ FFmpeg missing"
+    
+    await update.message.reply_text(
+        f"🏥 **BOT HEALTH CHECK**\n\n"
+        f"{db_status}\n"
+        f"{' | '.join(dirs_status)}\n"
+        f"{ffmpeg_status}\n\n"
+        f"📊 Memory URLs: {len(temp_urls)}\n"
+        f"⏰ Uptime: Bot running",
+        parse_mode="Markdown",
+        reply_markup=get_main_menu()
+    )
+
 async def error_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     logger.error(f"Error: {context.error}")
     # Don't send error for successful operations - only for real errors
@@ -1072,7 +1137,13 @@ def main():
     if not TOKEN:
         print("=" * 50)
         print("❌ ERROR: BOT_TOKEN not found in .env file!")
+        print("   Please create a .env file with your bot token.")
+        print("   See .env.example for reference.")
         print("=" * 50)
+        return
+    
+    # Check dependencies
+    if not check_dependencies():
         return
     
     print("=" * 50)
@@ -1090,6 +1161,7 @@ def main():
     application.add_handler(CommandHandler("stats", stats_command))
     application.add_handler(CommandHandler("fav", fav_command))
     application.add_handler(CommandHandler("usage", usage_command))
+    application.add_handler(CommandHandler("health", health_command))
     
     # Message handlers
     application.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_url))

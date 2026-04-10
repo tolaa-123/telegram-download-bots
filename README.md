@@ -39,7 +39,21 @@ brew install ffmpeg
 sudo apt install ffmpeg
 ```
 
-### Setup
+### Quick Setup (Recommended)
+
+Run the automated setup script:
+
+```bash
+python setup.py
+```
+
+This will:
+- Create a virtual environment
+- Install all dependencies
+- Check for FFmpeg
+- Guide you through configuration
+
+### Manual Setup
 
 1. Clone the repository:
    ```bash
@@ -58,7 +72,7 @@ sudo apt install ffmpeg
    pip install -r requirements.txt
    ```
 
-4. Create a `.env` file in the root directory with your configuration:
+4. Create a `.env` file in the root directory (copy from `.env.example`):
    ```
    BOT_TOKEN=your_telegram_bot_token_here
    MAX_FILE_SIZE=52428800  # 50MB in bytes
@@ -89,6 +103,8 @@ The bot can be configured using environment variables in the `.env` file:
 - `/start` - Start the bot and show welcome message
 - `/help` - Show help information
 - `/stats` - View download statistics
+- `/usage` - Check daily download usage
+- `/health` - Check bot health and system status
 - `/favorites` - Manage favorite downloads
 - `/settings` - Configure bot settings
 
@@ -124,6 +140,36 @@ The bot supports downloading from platforms supported by yt-dlp, including:
 - Compressed files are stored in the `compressed/` directory
 - Converted files are stored in the `converted/` directory
 - Download history is stored in `downloads.db`
+
+## Troubleshooting
+
+### Common Issues
+
+**"FFmpeg not found" error:**
+- Install FFmpeg as described in the prerequisites section
+- Run `/health` command to check if FFmpeg is detected
+
+**"Download failed" errors:**
+- Some videos may be region-locked or private
+- Try different quality options
+- Check if the URL is valid and accessible
+
+**"Conversion failed" errors:**
+- Ensure the file format is supported
+- Check file size limits
+- Some complex documents may not convert perfectly
+
+**Database errors:**
+- The bot will automatically create the database on first run
+- If issues persist, delete `downloads.db` and restart
+
+### Health Check
+
+Use the `/health` command to check:
+- Database connectivity
+- Directory permissions
+- FFmpeg installation
+- System status
 
 ## Contributing
 
