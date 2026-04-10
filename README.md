@@ -6,6 +6,7 @@ A comprehensive Telegram bot for downloading and converting videos and audio fro
 
 - **Video/Audio Download**: Download content from YouTube, Vimeo, and other supported platforms
 - **File Conversion**: Convert downloaded files to different formats (MP3, MP4, etc.)
+- **Document Conversion**: Convert between PDF, PowerPoint, Word documents, and images
 - **Compression**: Compress large files to reduce size
 - **Favorites System**: Save and manage favorite downloads
 - **Statistics**: Track download history and usage
@@ -19,6 +20,24 @@ A comprehensive Telegram bot for downloading and converting videos and audio fro
 
 - Python 3.8 or higher
 - A Telegram Bot Token (get one from [@BotFather](https://t.me/botfather))
+- FFmpeg (for video processing and compression)
+
+### Installing FFmpeg
+
+**Windows:**
+```bash
+winget install Gyan.FFmpeg
+```
+
+**macOS:**
+```bash
+brew install ffmpeg
+```
+
+**Linux:**
+```bash
+sudo apt install ffmpeg
+```
 
 ### Setup
 
@@ -72,6 +91,21 @@ The bot can be configured using environment variables in the `.env` file:
 - `/stats` - View download statistics
 - `/favorites` - Manage favorite downloads
 - `/settings` - Configure bot settings
+
+## File Conversion
+
+The bot supports converting between various document formats:
+
+- **PDF ↔ PowerPoint**: Convert presentations to PDF and vice versa
+- **Word ↔ PDF**: Convert documents to PDF and vice versa  
+- **Word ↔ PowerPoint**: Convert documents to presentations
+- **Images → PDF**: Combine multiple images into a single PDF
+
+To use conversion:
+1. Select "🔄 CONVERT" from the main menu
+2. Choose the conversion type
+3. Send the file to convert
+4. Receive the converted file
 
 ## Supported Platforms
 
